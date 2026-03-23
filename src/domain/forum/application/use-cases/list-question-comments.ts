@@ -1,14 +1,17 @@
+import { left, right, type Either } from "@/core/either";
 import type { QuestionComment } from "../../enterprise/entities/question-comment";
 import type { QuestionCommentsRepository } from "../repositories/question-comments-repository";
+import { ResourceNotFoundError } from "./errors/resource-not-found-error";
 
 interface ListQuestionCommentsUseCaseRequest {
   questionId: string;
   page: number;
 }
 
-interface ListQuestionCommentsUseCaseResponse {
-  questionComment: QuestionComment[];
-}
+type ListQuestionCommentsUseCaseResponse = Either<
+  ResourceNotFoundError,
+  QuestionComment[]
+>;
 
 export class ListQuestionCommentsUseCase {
   constructor(private questionCommentsRepository: QuestionCommentsRepository) {}
@@ -22,8 +25,8 @@ export class ListQuestionCommentsUseCase {
         page,
       });
 
-    if (!questionComment) throw new Error("Comments not found");
+    if (!questionComment) return left(new ResourceNotFoundError());
 
-    return { questionComment };
+    return right(questionComment);
   }
 }

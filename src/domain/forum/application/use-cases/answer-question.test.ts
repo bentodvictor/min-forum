@@ -21,6 +21,7 @@ void describe("Answer a Question", () => {
       content: answerContent,
     });
 
-    assert.equal(result.answer.content, answerContent);
+    assert.equal(result.isRight(), true);
+    assert.equal(inMemoryAnswerRepository.items[0]?.content, answerContent);
   });
 });

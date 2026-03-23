@@ -24,11 +24,11 @@ void describe("Get a question by Slug", () => {
       await makeQuestion({ createdAt: new Date(2026, 0, 23) }),
     );
 
-    const { questions } = await sut.execute({ page: 1 });
+    const questions = await sut.execute({ page: 1 });
 
-    assert.strictEqual(questions.length, 3);
+    assert.strictEqual(questions.isRight() && questions.value.length, 3);
     assert.deepStrictEqual(
-      questions.map((q) => q.createdAt.getTime()),
+      questions.isRight() && questions.value.map((q) => q.createdAt.getTime()),
       [
         new Date(2026, 0, 23).getTime(),
         new Date(2026, 0, 20).getTime(),
@@ -42,10 +42,10 @@ void describe("Get a question by Slug", () => {
       await inMemoryRepository.create(await makeQuestion());
     }
 
-    const { questions } = await sut.execute({
+    const questions = await sut.execute({
       page: 2,
     });
 
-    assert.strictEqual(questions.length, 2);
+    assert.strictEqual(questions.isRight() && questions.value.length, 2);
   });
 });

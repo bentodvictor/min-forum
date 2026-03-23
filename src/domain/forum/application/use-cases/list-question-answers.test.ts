@@ -25,12 +25,12 @@ void describe("Get a question by Slug", () => {
       await makeAnswer({ questionId: new UniqueEntityId("question-01") }),
     );
 
-    const { answers } = await sut.execute({
+    const answers = await sut.execute({
       questionId: "question-01",
       page: 1,
     });
 
-    assert.strictEqual(answers.length, 3);
+    assert.strictEqual(answers.isRight() && answers.value?.length, 3);
   });
 
   void it("should be able to list paginated answers from a question", async () => {
@@ -42,11 +42,11 @@ void describe("Get a question by Slug", () => {
       );
     }
 
-    const { answers } = await sut.execute({
+    const answers = await sut.execute({
       questionId: "question-02",
       page: 2,
     });
 
-    assert.strictEqual(answers.length, 2);
+    assert.strictEqual(answers.isRight() && answers.value?.length, 2);
   });
 });

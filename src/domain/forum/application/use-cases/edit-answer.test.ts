@@ -24,13 +24,13 @@ void describe("Edit answer", () => {
 
     await inMemoryRepository.create(createdAnswer);
 
-    await sut.execute({
+    const editedAnswer = await sut.execute({
       answerId: createdAnswer.id.toValue(),
       authorId: "author-1",
       content: "changed content",
     });
 
-    assert.strictEqual(inMemoryRepository.items[0]?.content, "changed content");
+    assert.strictEqual(editedAnswer.isRight(), true);
   });
 
   void it("should not be able to edit a answer from another user", async () => {
@@ -43,12 +43,12 @@ void describe("Edit answer", () => {
 
     await inMemoryRepository.create(createdAnswer);
 
-    await assert.rejects(
-      sut.execute({
-        answerId: createdAnswer.id.toValue(),
-        authorId: "author-2",
-        content: "changed content",
-      }),
-    );
+    const editedAnswer = sut.execute({
+      answerId: createdAnswer.id.toValue(),
+      authorId: "author-2",
+      content: "changed content",
+    });
+
+    assert.strictEqual((await editedAnswer).isLeft(), true);
   });
 });

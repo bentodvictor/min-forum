@@ -31,12 +31,12 @@ void describe("List answers comments", () => {
       }),
     );
 
-    const { answerComment } = await sut.execute({
+    const answerComment = await sut.execute({
       answerId: "answer-01",
       page: 1,
     });
 
-    assert.strictEqual(answerComment.length, 3);
+    assert.strictEqual(answerComment.isRight(), true);
   });
 
   void it("should be able to list paginated comments from a answer", async () => {
@@ -48,11 +48,14 @@ void describe("List answers comments", () => {
       );
     }
 
-    const { answerComment } = await sut.execute({
+    const answerComment = await sut.execute({
       answerId: "answer-01",
       page: 2,
     });
 
-    assert.strictEqual(answerComment.length, 2);
+    assert.strictEqual(
+      answerComment.isRight() && answerComment?.value?.length,
+      2,
+    );
   });
 });

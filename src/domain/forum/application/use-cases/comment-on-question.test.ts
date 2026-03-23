@@ -26,12 +26,13 @@ void describe("Comment on question", () => {
 
     await inMemoryRepository.create(question);
 
-    await sut.execute({
+    const comment = await sut.execute({
       questionId: question.id.toString(),
       authorId: question.authorId.toString(),
       content: "Test comment",
     });
 
+    assert.strictEqual(comment.isRight(), true);
     assert.strictEqual(
       inMemoryQuestionCommentsRepository.items[0]?.content,
       "Test comment",

@@ -1,9 +1,17 @@
+import { left, right, type Either } from "@/core/either";
 import type { AnswerCommentsRepository } from "../repositories/answer-comments-repository";
+import { ResourceNotFoundError } from "./errors/resource-not-found-error";
+import { NotAllowedError } from "./errors/not-allowed-error";
 
 interface DeleteAnswerCommentUseCaseRequest {
   authorId: string;
   answerCommentId: string;
 }
+
+type DeleteAnswerCommentUseCaseResponse = Either<
+  ResourceNotFoundError | NotAllowedError,
+  unknown
+>;
 
 export class DeleteAnswerCommentUseCase {
   constructor(private answerCommentsRepository: AnswerCommentsRepository) {}
@@ -11,15 +19,17 @@ export class DeleteAnswerCommentUseCase {
   async execute({
     authorId,
     answerCommentId,
-  }: DeleteAnswerCommentUseCaseRequest): Promise<void> {
+  }: DeleteAnswerCommentUseCaseRequest): Promise<DeleteAnswerCommentUseCaseResponse> {
     const answerComment =
       await this.answerCommentsRepository.findById(answerCommentId);
 
-    if (!answerComment) throw new Error("Answer not found.");
+    if (!answerComment) return left(new NotAllowedError());
 
     if (answerComment.authorId.toString() !== authorId)
-      throw new Error("Not allowerd");
+      return left(new ResourceNotFoundError());
 
     await this.answerCommentsRepository.delete(answerComment);
+
+    return right({});
   }
 }

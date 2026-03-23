@@ -1,11 +1,17 @@
+import { left, right, type Either } from "@/core/either";
 import type { QuestionRepository } from "../repositories/question-repository";
+import { ResourceNotFoundError } from "./errors/resource-not-found-error";
+import { NotAllowedError } from "./errors/not-allowed-error";
 
 interface DeleteQuestionUseCaseRequest {
   questionId: string;
   authorId: string;
 }
 
-type DeleteQuestionUseCaseResponse = object;
+type DeleteQuestionUseCaseResponse = Either<
+  ResourceNotFoundError | NotAllowedError,
+  boolean
+>;
 
 export class DeleteQuestionUseCase {
   constructor(private questionRepository: QuestionRepository) {}
@@ -17,14 +23,14 @@ export class DeleteQuestionUseCase {
     const question = await this.questionRepository.findById(questionId);
 
     if (!question) {
-      throw new Error("Question not found.");
+      return left(new ResourceNotFoundError());
     }
 
     if (authorId !== question.authorId.toString()) {
-      throw new Error("Not allowed.");
+      return left(new NotAllowedError());
     }
 
     await this.questionRepository.delete(question);
-    return {};
+    return right(true);
   }
 }

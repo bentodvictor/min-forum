@@ -6,6 +6,7 @@ import { makeQuestion } from "test/factories/make-question";
 import { InMemoryAnswerRepository } from "test/repositories/in-memory-answer-repository";
 import { InMemoryQuestionRepository } from "../../../../../test/repositories/in-memory-question-repository";
 import { ChooseBestAnswerUseCase } from "./choose-best-answer";
+import { NotAllowedError } from "./errors/not-allowed-error";
 
 let inMemoryRepository: InMemoryAnswerRepository;
 let inMemoryQuestionRepository: InMemoryQuestionRepository;
@@ -54,11 +55,12 @@ void describe("Edit question", () => {
     await inMemoryQuestionRepository.create(createdQuestion);
     await inMemoryRepository.create(answer);
 
-    await assert.rejects(
-      sut.execute({
-        answerId: answer.id.toString(),
-        authorId: "author-2",
-      }),
-    );
+    const badCreation = await sut.execute({
+      answerId: answer.id.toString(),
+      authorId: "author-2",
+    });
+
+    assert.strictEqual(badCreation.isLeft(), true);
+    assert.strictEqual(badCreation.value instanceof NotAllowedError, true);
   });
 });

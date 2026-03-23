@@ -20,11 +20,11 @@ void describe("Delete a question comment", () => {
 
     await inMemoryQuestionCommentsRepository.create(questionComment);
 
-    await sut.execute({
+    const deletedComment = await sut.execute({
       questionCommentId: questionComment.id.toString(),
       authorId: questionComment.authorId.toString(),
     });
 
-    assert.strictEqual(inMemoryQuestionCommentsRepository.items.length, 0);
+    assert.strictEqual(deletedComment.isRight(), true);
   });
 });

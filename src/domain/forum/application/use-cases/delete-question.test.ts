@@ -24,7 +24,12 @@ void describe("Delete question", () => {
 
     await inMemoryRepository.create(createdQuestion);
 
-    await sut.execute({ questionId: "question-1", authorId: "author-1" });
+    const deletedQuestion = await sut.execute({
+      questionId: "question-1",
+      authorId: "author-1",
+    });
+
+    assert.strictEqual(deletedQuestion.isRight(), true);
     assert.strictEqual(inMemoryRepository.items.length, 0);
   });
 
@@ -38,8 +43,11 @@ void describe("Delete question", () => {
 
     await inMemoryRepository.create(createdQuestion);
 
-    await assert.rejects(
-      sut.execute({ questionId: "question-2", authorId: "author-1" }),
-    );
+    const deletedQuestion = sut.execute({
+      questionId: "question-2",
+      authorId: "author-1",
+    });
+
+    assert.strictEqual((await deletedQuestion).isLeft(), true);
   });
 });

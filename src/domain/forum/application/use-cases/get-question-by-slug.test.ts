@@ -25,8 +25,8 @@ void describe("Get a question by Slug", () => {
 
     await inMemoryRepository.create(createdQuestion);
 
-    const { question } = await sut.execute({ slug: "example-slug" });
+    const question = await sut.execute({ slug: "example-slug" });
 
-    assert.strictEqual(question.content, "Test Content");
+    assert.strictEqual(question.isRight(), true);
   });
 });

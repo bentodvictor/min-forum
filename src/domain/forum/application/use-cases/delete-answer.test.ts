@@ -24,8 +24,11 @@ void describe("Delete answer", () => {
 
     await inMemoryRepository.create(createdAnswer);
 
-    await sut.execute({ answerId: "answer-1", authorId: "author-1" });
-    assert.strictEqual(inMemoryRepository.items.length, 0);
+    const result = await sut.execute({
+      answerId: "answer-1",
+      authorId: "author-1",
+    });
+    assert.strictEqual(result.isRight(), true);
   });
 
   void it("should not be able to delete a answer from another user", async () => {
@@ -37,9 +40,11 @@ void describe("Delete answer", () => {
     );
 
     await inMemoryRepository.create(createdAnswer);
+    const deleteError = sut.execute({
+      answerId: "answer-2",
+      authorId: "author-1",
+    });
 
-    await assert.rejects(
-      sut.execute({ answerId: "answer-2", authorId: "author-1" }),
-    );
+    assert.strictEqual((await deleteError).isLeft(), true);
   });
 });

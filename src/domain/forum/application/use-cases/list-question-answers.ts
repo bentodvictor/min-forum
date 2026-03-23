@@ -1,14 +1,17 @@
+import { left, right, type Either } from "@/core/either";
 import type { Answer } from "../../enterprise/entities/answer";
 import type { AnswerRepository } from "../repositories/answer-repository";
+import { ResourceNotFoundError } from "./errors/resource-not-found-error";
 
 interface ListQuestionAnswerUseCaseRequest {
   questionId: string;
   page: number;
 }
 
-interface ListQuestionAnswerUseCaseResponse {
-  answers: Answer[];
-}
+type ListQuestionAnswerUseCaseResponse = Either<
+  ResourceNotFoundError,
+  Answer[]
+>;
 
 export class ListQuestionAnswerUseCase {
   constructor(private answerRepository: AnswerRepository) {}
@@ -24,8 +27,7 @@ export class ListQuestionAnswerUseCase {
       },
     );
 
-    if (!answers) throw new Error("Answers not found");
-
-    return { answers };
+    if (!answers) return left(new ResourceNotFoundError());
+    return right(answers);
   }
 }

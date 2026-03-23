@@ -1,13 +1,17 @@
+import { left, right, type Either } from "@/core/either";
 import type { Question } from "../../enterprise/entities/question";
 import type { QuestionRepository } from "../repositories/question-repository";
+import { ResourceNotFoundError } from "./errors/resource-not-found-error";
+import type { NotAllowedError } from "./errors/not-allowed-error";
 
 interface GetQuestionBySlugUseCaseRequest {
   slug: string;
 }
 
-interface GetQuestionBySlugUseCaseResponse {
-  question: Question;
-}
+type GetQuestionBySlugUseCaseResponse = Either<
+  ResourceNotFoundError | NotAllowedError,
+  Question
+>;
 
 export class GetQuestionBySlugUseCase {
   constructor(private questionRepository: QuestionRepository) {}
@@ -17,8 +21,8 @@ export class GetQuestionBySlugUseCase {
   }: GetQuestionBySlugUseCaseRequest): Promise<GetQuestionBySlugUseCaseResponse> {
     const question = await this.questionRepository.findBySlug(slug);
 
-    if (!question) throw new Error("Question not found");
+    if (!question) return left(new ResourceNotFoundError());
 
-    return { question };
+    return right(question);
   }
 }

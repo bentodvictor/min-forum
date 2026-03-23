@@ -1,13 +1,16 @@
+import { left, right, type Either } from "@/core/either";
 import type { Question } from "../../enterprise/entities/question";
 import type { QuestionRepository } from "../repositories/question-repository";
+import { ResourceNotFoundError } from "./errors/resource-not-found-error";
 
 interface ListRecentQuestionBySlugUseCaseRequest {
   page: number;
 }
 
-interface ListRecentQuestionBySlugUseCaseResponse {
-  questions: Question[];
-}
+type ListRecentQuestionBySlugUseCaseResponse = Either<
+  ResourceNotFoundError,
+  Question[]
+>;
 
 export class ListRecentQuestionBySlugUseCase {
   constructor(private questionRepository: QuestionRepository) {}
@@ -17,8 +20,8 @@ export class ListRecentQuestionBySlugUseCase {
   }: ListRecentQuestionBySlugUseCaseRequest): Promise<ListRecentQuestionBySlugUseCaseResponse> {
     const questions = await this.questionRepository.findManyRecent({ page });
 
-    if (!questions) throw new Error("Question not found");
+    if (!questions) return left(new ResourceNotFoundError());
 
-    return { questions };
+    return right(questions);
   }
 }
