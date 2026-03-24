@@ -2,15 +2,22 @@ import { UniqueEntityId } from "@/core/entities/unique-entity-id";
 import assert from "node:assert";
 import { beforeEach, describe, it } from "node:test";
 import { makeQuestion } from "test/factories/make-question";
+import { makeQuestionAttachment } from "test/factories/make-question-attachment";
+import { InMemoryQuestionAttachmentsRepository } from "../../../../../test/repositories/in-memory-question-attachments-repository";
 import { InMemoryQuestionRepository } from "../../../../../test/repositories/in-memory-question-repository";
 import { DeleteQuestionUseCase } from "./delete-question";
 
 let inMemoryRepository: InMemoryQuestionRepository;
+let inMemoryQuestionAttachmentsRepository: InMemoryQuestionAttachmentsRepository;
 let sut: DeleteQuestionUseCase;
 
 void describe("Delete question", () => {
   beforeEach(() => {
-    inMemoryRepository = new InMemoryQuestionRepository();
+    inMemoryQuestionAttachmentsRepository =
+      new InMemoryQuestionAttachmentsRepository();
+    inMemoryRepository = new InMemoryQuestionRepository(
+      inMemoryQuestionAttachmentsRepository,
+    );
     sut = new DeleteQuestionUseCase(inMemoryRepository);
   });
 
@@ -24,11 +31,23 @@ void describe("Delete question", () => {
 
     await inMemoryRepository.create(createdQuestion);
 
+    inMemoryQuestionAttachmentsRepository.items.push(
+      await makeQuestionAttachment({
+        questionId: createdQuestion.id,
+        attachmentId: new UniqueEntityId("1"),
+      }),
+      await makeQuestionAttachment({
+        questionId: createdQuestion.id,
+        attachmentId: new UniqueEntityId("2"),
+      }),
+    );
+
     const deletedQuestion = await sut.execute({
-      questionId: "question-1",
+      questionId: createdQuestion.id.toString(),
       authorId: "author-1",
     });
 
+    assert.equal(inMemoryQuestionAttachmentsRepository.items.length, 0);
     assert.strictEqual(deletedQuestion.isRight(), true);
     assert.strictEqual(inMemoryRepository.items.length, 0);
   });

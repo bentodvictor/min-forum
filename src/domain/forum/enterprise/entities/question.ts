@@ -1,7 +1,7 @@
 import { AggregateRoot } from "@/core/entities/aggregate-root";
 import type { UniqueEntityId } from "@/core/entities/unique-entity-id";
 import type { Optional } from "@/core/types/optional";
-import type { QuestionAttchament } from "./question-attachment";
+import { QuestionAttachmentList } from "./question-attachment-list";
 import { Slug } from "./value-objects/slug";
 
 export interface QuestionProps {
@@ -12,7 +12,7 @@ export interface QuestionProps {
   bestAnswerId?: UniqueEntityId;
   createdAt: Date;
   updatedAt?: Date;
-  attachments: QuestionAttchament[];
+  attachments: QuestionAttachmentList;
 }
 
 export class Question extends AggregateRoot<QuestionProps> {
@@ -73,12 +73,13 @@ export class Question extends AggregateRoot<QuestionProps> {
     return this.props.attachments;
   }
 
-  set attachments(values: QuestionAttchament[]) {
+  set attachments(values: QuestionAttachmentList) {
     this.props.attachments = values;
+    this.touch();
   }
 
   static create(
-    props: Optional<QuestionProps, "createdAt" | "slug">,
+    props: Optional<QuestionProps, "createdAt" | "slug" | "attachments">,
     id?: UniqueEntityId,
   ) {
     const question = new Question(
@@ -86,7 +87,7 @@ export class Question extends AggregateRoot<QuestionProps> {
         ...props,
         slug: props.slug ?? Slug.createFromText(props.title),
         createdAt: props.createdAt ?? new Date(),
-        attachments: props.attachments ?? [],
+        attachments: props.attachments ?? new QuestionAttachmentList(),
       },
       id,
     );
@@ -94,4 +95,3 @@ export class Question extends AggregateRoot<QuestionProps> {
     return question;
   }
 }
- 
