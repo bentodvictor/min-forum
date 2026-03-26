@@ -13,7 +13,7 @@ export async function makeAnswer(
   const quesiton = Answer.create(
     {
       authorId: new UniqueEntityId(),
-      questionId: new UniqueEntityId(),
+      topicId: new UniqueEntityId(),
       content: faker.lorem.sentence(),
       ...override,
     },

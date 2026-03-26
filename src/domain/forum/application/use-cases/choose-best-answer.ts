@@ -1,9 +1,9 @@
 import { left, right, type Either } from "@/core/either";
-import type { AnswerRepository } from "../repositories/answer-repository";
-import type { QuestionRepository } from "../repositories/question-repository";
-import { NotAllowedError } from "./errors/not-allowed-error";
-import { ResourceNotFoundError } from "./errors/resource-not-found-error";
+import { NotAllowedError } from "@/core/errors/errors/not-allowed-error";
+import { ResourceNotFoundError } from "@/core/errors/errors/resource-not-found-error";
 import type { Answer } from "../../enterprise/entities/answer";
+import type { AnswerRepository } from "../repositories/answer-repository";
+import type { TopicRepository } from "../repositories/topic-repository";
 
 interface ChooseBestAnswerUseCaseRequest {
   answerId: string;
@@ -18,7 +18,7 @@ type ChooseBestAnswerUseCaseResponse = Either<
 export class ChooseBestAnswerUseCase {
   constructor(
     private answerRepository: AnswerRepository,
-    private questionRepository: QuestionRepository,
+    private topicRepository: TopicRepository,
   ) {}
 
   async execute({
@@ -31,21 +31,21 @@ export class ChooseBestAnswerUseCase {
       return left(new NotAllowedError());
     }
 
-    const question = await this.questionRepository.findById(
-      answer.questionId.toString(),
+    const topic = await this.topicRepository.findById(
+      answer.topicId.toString(),
     );
 
-    if (!question) {
+    if (!topic) {
       return left(new ResourceNotFoundError());
     }
 
-    if (authorId !== question.authorId.toString()) {
+    if (authorId !== topic.authorId.toString()) {
       return left(new NotAllowedError());
     }
 
-    question.bestAnswerId = answer.id;
+    topic.bestAnswerId = answer.id;
 
-    await this.questionRepository.save(question);
+    await this.topicRepository.save(topic);
 
     return right(answer);
   }

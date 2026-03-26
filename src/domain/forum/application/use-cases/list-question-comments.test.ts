@@ -1,63 +1,63 @@
 import { UniqueEntityId } from "@/core/entities/unique-entity-id";
 import assert from "node:assert";
 import { beforeEach, describe, it } from "node:test";
-import { makeQuestionComment } from "test/factories/make-question-comment";
-import { InMemoryQuestionCommentsRepository } from "test/repositories/in-memory-question-comments-repository";
-import { ListQuestionCommentsUseCase } from "./list-question-comments";
+import { makeTopicComment } from "test/factories/make-topic-comment";
+import { InMemoryTopicCommentsRepository } from "test/repositories/in-memory-topic-comments-repository";
+import { ListTopicCommentsUseCase } from "./list-topic-comments";
 
-let inMemoryRepository: InMemoryQuestionCommentsRepository;
-let sut: ListQuestionCommentsUseCase;
+let inMemoryRepository: InMemoryTopicCommentsRepository;
+let sut: ListTopicCommentsUseCase;
 
-void describe("List questions comments", () => {
+void describe("List topics comments", () => {
   beforeEach(() => {
-    inMemoryRepository = new InMemoryQuestionCommentsRepository();
-    sut = new ListQuestionCommentsUseCase(inMemoryRepository);
+    inMemoryRepository = new InMemoryTopicCommentsRepository();
+    sut = new ListTopicCommentsUseCase(inMemoryRepository);
   });
 
-  void it("should be able to list recent question comments", async () => {
+  void it("should be able to list recent topic comments", async () => {
     await inMemoryRepository.create(
-      await makeQuestionComment({
-        questionId: new UniqueEntityId("question-01"),
+      await makeTopicComment({
+        topicId: new UniqueEntityId("topic-01"),
       }),
     );
     await inMemoryRepository.create(
-      await makeQuestionComment({
-        questionId: new UniqueEntityId("question-01"),
+      await makeTopicComment({
+        topicId: new UniqueEntityId("topic-01"),
       }),
     );
     await inMemoryRepository.create(
-      await makeQuestionComment({
-        questionId: new UniqueEntityId("question-01"),
+      await makeTopicComment({
+        topicId: new UniqueEntityId("topic-01"),
       }),
     );
 
-    const questionComment = await sut.execute({
-      questionId: "question-01",
+    const topicComment = await sut.execute({
+      topicId: "topic-01",
       page: 1,
     });
 
     assert.strictEqual(
-      questionComment.isRight() && questionComment.value.length,
+      topicComment.isRight() && topicComment.value.length,
       3,
     );
   });
 
-  void it("should be able to list paginated comments from a question", async () => {
+  void it("should be able to list paginated comments from a topic", async () => {
     for (let i = 1; i <= 22; i++) {
       await inMemoryRepository.create(
-        await makeQuestionComment({
-          questionId: new UniqueEntityId("question-01"),
+        await makeTopicComment({
+          topicId: new UniqueEntityId("topic-01"),
         }),
       );
     }
 
-    const questionComment = await sut.execute({
-      questionId: "question-01",
+    const topicComment = await sut.execute({
+      topicId: "topic-01",
       page: 2,
     });
 
     assert.strictEqual(
-      questionComment.isRight() && questionComment.value.length,
+      topicComment.isRight() && topicComment.value.length,
       2,
     );
   });

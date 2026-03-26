@@ -4,14 +4,20 @@ import { makeAnswer } from "test/factories/make-answer";
 import { InMemoryAnswerCommentsRepository } from "test/repositories/in-memory-answer-comments-repository";
 import { InMemoryAnswerRepository } from "test/repositories/in-memory-answer-repository";
 import { CommentOnAnswerUseCase } from "./comment-on-answer";
+import { InMemoryAnswerAttachmentsRepository } from "@/../test/repositories/in-memory-answer-attachments-repository";
 
 let inMemoryRepository: InMemoryAnswerRepository;
 let inMemoryAnswerCommentsRepository: InMemoryAnswerCommentsRepository;
+let inMemoryAnswerAttachmentsRepository: InMemoryAnswerAttachmentsRepository;
 let sut: CommentOnAnswerUseCase;
 
 void describe("Comment on answer", () => {
   beforeEach(() => {
-    inMemoryRepository = new InMemoryAnswerRepository();
+    inMemoryAnswerAttachmentsRepository =
+      new InMemoryAnswerAttachmentsRepository();
+    inMemoryRepository = new InMemoryAnswerRepository(
+      inMemoryAnswerAttachmentsRepository,
+    );
     inMemoryAnswerCommentsRepository = new InMemoryAnswerCommentsRepository();
 
     sut = new CommentOnAnswerUseCase(

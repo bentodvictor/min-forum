@@ -1,14 +1,14 @@
 import { Entity } from "@/core/entities/entity";
 import type { UniqueEntityId } from "@/core/entities/unique-entity-id";
 
-interface AnswerAttachmentProps {
-  questionId: UniqueEntityId;
+export interface AnswerAttachmentProps {
+  answerId: UniqueEntityId;
   attachmentId: UniqueEntityId;
 }
 
-export class AnswerAttchament extends Entity<AnswerAttachmentProps> {
-  get questionId() {
-    return this.props.questionId;
+export class AnswerAttachment extends Entity<AnswerAttachmentProps> {
+  get answerId() {
+    return this.props.answerId;
   }
 
   get attachmentId() {
@@ -16,7 +16,7 @@ export class AnswerAttchament extends Entity<AnswerAttachmentProps> {
   }
 
   static create(props: AnswerAttachmentProps, id?: UniqueEntityId) {
-    const attachment = new AnswerAttchament(props, id);
+    const attachment = new AnswerAttachment(props, id);
 
     return attachment;
   }

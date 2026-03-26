@@ -2,15 +2,22 @@ import { UniqueEntityId } from "@/core/entities/unique-entity-id";
 import assert from "node:assert";
 import { beforeEach, describe, it } from "node:test";
 import { makeAnswer } from "test/factories/make-answer";
-import { InMemoryAnswerRepository } from "../../../../../test/repositories/in-memory-answer-repository";
+import { InMemoryAnswerRepository } from "@/../test/repositories/in-memory-answer-repository";
 import { DeleteAnswerUseCase } from "./delete-answer";
+import { InMemoryAnswerAttachmentsRepository } from "@/../test/repositories/in-memory-answer-attachments-repository";
+import { makeAnswerAttachment } from "test/factories/make-answer-attachment";
 
 let inMemoryRepository: InMemoryAnswerRepository;
+let inMemoryAnswerAttachmentsRepository: InMemoryAnswerAttachmentsRepository;
 let sut: DeleteAnswerUseCase;
 
 void describe("Delete answer", () => {
   beforeEach(() => {
-    inMemoryRepository = new InMemoryAnswerRepository();
+    inMemoryAnswerAttachmentsRepository =
+      new InMemoryAnswerAttachmentsRepository();
+    inMemoryRepository = new InMemoryAnswerRepository(
+      inMemoryAnswerAttachmentsRepository,
+    );
     sut = new DeleteAnswerUseCase(inMemoryRepository);
   });
 
@@ -24,11 +31,24 @@ void describe("Delete answer", () => {
 
     await inMemoryRepository.create(createdAnswer);
 
+    inMemoryAnswerAttachmentsRepository.items.push(
+      await makeAnswerAttachment({
+        answerId: createdAnswer.id,
+        attachmentId: new UniqueEntityId("1"),
+      }),
+      await makeAnswerAttachment({
+        answerId: createdAnswer.id,
+        attachmentId: new UniqueEntityId("2"),
+      }),
+    );
+
     const result = await sut.execute({
       answerId: "answer-1",
       authorId: "author-1",
     });
     assert.strictEqual(result.isRight(), true);
+    assert.strictEqual(inMemoryRepository.items.length, 0);
+    assert.equal(inMemoryAnswerAttachmentsRepository.items.length, 0);
   });
 
   void it("should not be able to delete a answer from another user", async () => {
